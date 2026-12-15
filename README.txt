@@ -1,6 +1,6 @@
 VPXVRC Media Grabber
 
-Version 1.0
+Version 1.0.1
 
 A self-made project by Spacegoogie.
 

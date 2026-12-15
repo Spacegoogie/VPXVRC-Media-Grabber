@@ -10,7 +10,7 @@ using System.Text.RegularExpressions;
 using System.Web.Script.Serialization;
 using System.Windows.Forms;
 
-// VPXVRC Media Grabber 1.0 - Spacegoogie / VPXVRC
+// VPXVRC Media Grabber 1.0.1 - Spacegoogie / VPXVRC
 // Scan VPX 10.9 table folders, show missing frontend media, preview art
 // from VPinMediaDB, download only what is checked. Overwrite is off by default.
 class Program {
@@ -54,7 +54,7 @@ class MainForm : Form {
     List<Dictionary<string,object>> vpsDb;
 
     public MainForm() {
-        Text = "VPXVRC Media Grabber 1.0";
+        Text = "VPXVRC Media Grabber 1.0.1";
         Width = 1180; Height = 890;
         BackColor = Color.FromArgb(24, 18, 43);
         Font = new Font("Segoe UI", 10f);
@@ -260,7 +260,10 @@ class MainForm : Form {
         var needNode = new TreeNode("NEEDS MEDIA (" + needItems.Count + ")");
         foreach (var t in needItems) {
             var tn = new TreeNode(t.Name) { Tag = new ListItem(t, t.Name) };
-            foreach (var miss in t.Missing) tn.Nodes.Add(new TreeNode(miss) { Tag = miss });
+            foreach (var slotName in sel) {
+                bool have = t.Present.Contains(slotName);
+                tn.Nodes.Add(new TreeNode(have ? slotName + " (already have)" : slotName) { Tag = slotName });
+            }
             if (wasChecked.Contains(t.Folder)) { tn.Checked=true; foreach (TreeNode leaf in tn.Nodes) leaf.Checked=true; }
             needNode.Nodes.Add(tn);
         }
@@ -298,14 +301,15 @@ class MainForm : Form {
     void ShowDetails() {
         detailList.Items.Clear(); preview.Image = null;
         var t = SelectedTable(); if (t==null) return;
-        foreach (var s in t.Missing) {
+        foreach (var s in SelectedSlots()) {
             var sl = FindSlot(s); string md5;
             string url = MediaField(t, sl, out md5);
             string fn = url==null ? "" : Path.GetFileName(new Uri(url).AbsolutePath);
+            if (t.Present.Contains(s)) { detailList.Items.Add(s + " - already have it" + (url!=null ? ", online: " + fn : "")); continue; }
             detailList.Items.Add(url!=null ? s + " - available online: " + fn :
                 (!sl.Downloadable ? s + " - scan only, no download source yet" : s + " - not in database (" + t.MatchNote + ")"));
         }
-        if (t.Missing.Count==0) detailList.Items.Add("Has everything selected.");
+        if (SelectedSlots().Count==0) detailList.Items.Add("Check media on the left first.");
     }
 
     void PreviewSelected() {
