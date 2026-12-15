@@ -7,7 +7,7 @@ A self-made project by Spacegoogie.
 YouTube: https://www.youtube.com/@VPXVRC
 Reddit: https://www.reddit.com/r/VPXVRC/
 
-Super simple, very effective. It grabs the basic media your tables are
+Super simple, very effective, no complicated setup. This is the easiest thing you could possibly use. It grabs the basic media your tables are
 missing and puts it in the correct folder, named the 10.9 way.
 
 Finds missing frontend media for your Visual Pinball X 10.9 tables and
